@@ -1,7 +1,7 @@
 import sys
 import json
 import yaml
-import xml.etree.ElementTree as ET  # Wbudowana biblioteka do obslugi XML
+import xml.etree.ElementTree as ET
 
 def main():
     if len(sys.argv) != 3:
@@ -25,20 +25,15 @@ def main():
                 data = yaml.safe_load(f)
             print("[INFO] Poprawnie wczytano i zweryfikowano plik YAML.")
             
-        # TASK 6: Wczytywanie pliku XML
         elif input_file.endswith('.xml'):
-            # Funkcja parse automatycznie weryfikuje poprawnosc skladni pliku
             tree = ET.parse(input_file)
             root = tree.getroot()
-            
-            # Tworzymy slownik i wrzucamy do niego wszystkie tagi i ich wartosci
             data = {}
             for child in root:
                 data[child.tag] = child.text
             print("[INFO] Poprawnie wczytano i zweryfikowano plik XML.")
             
         else:
-            # Skoro mamy juz obsluge wszystkich formatow, kazdy inny plik wyrzuca blad
             print(f"Blad: Nieobslugiwany format pliku wejsciowego: {input_file}")
             sys.exit(1)
             
@@ -49,7 +44,6 @@ def main():
         print(f"Blad: Plik ma niepoprawna skladnie YAML! Szczegoly: {exc}")
         sys.exit(1)
     except ET.ParseError as exc:
-        # Przechwytywanie bledu, gdy plik XML ma popsute tagi
         print(f"Blad: Plik ma niepoprawna skladnie XML! Szczegoly: {exc}")
         sys.exit(1)
     except Exception as e:
@@ -68,12 +62,29 @@ def main():
                 yaml.dump(data, f, default_flow_style=False)
             print(f"[INFO] Zapisano plik wyjsciowy w formacie YAML: {output_file}")
             
+        # TASK 7: Zapis pliku XML
+        elif output_file.endswith('.xml'):
+            # Tworzymy glowny element (root)
+            root = ET.Element("data")
+            # Przechodzimy przez slownik i tworzymy podelementy (dzieci)
+            for key, value in data.items():
+                child = ET.SubElement(root, str(key))
+                child.text = str(value)
+            
+            # Tworzymy z tego drzewo i zapisujemy do pliku
+            tree = ET.ElementTree(root)
+            tree.write(output_file, encoding='utf-8', xml_declaration=True)
+            print(f"[INFO] Zapisano plik wyjsciowy w formacie XML: {output_file}")
+            
         else:
-            print(f"[INFO] Zapis dla formatu {output_file} (wkrotce obslugiwany)")
+            print(f"Blad: Nieobslugiwany format pliku wyjsciowego: {output_file}")
+            sys.exit(1)
             
     except Exception as e:
         print(f"Blad zapisu: {e}")
         sys.exit(1)
+        
+    print(f"\nSukces! Przekonwertowano dane z {input_file} na {output_file}")
 
 if __name__ == "__main__":
     main()
