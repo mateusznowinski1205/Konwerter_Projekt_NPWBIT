@@ -11,21 +11,38 @@ def main():
     
     data = None
     
-    # TASK 2: Wczytywanie pliku JSON
+    # --- ODCZYT DANYCH ---
     try:
         if input_file.endswith('.json'):
-            # Otwieramy plik i parsujemy go do obiektu Pythona
             with open(input_file, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-            print("[INFO] Poprawnie wczytano i zweryfikowano plik JSON.")
+            print("[INFO] Poprawnie wczytano plik JSON.")
         else:
-            print(f"[INFO] Wykryto plik: {input_file} (obsluga w kolejnych zadaniach)")
+            print(f"[INFO] Odczyt dla formatu {input_file} (wkrotce obslugiwany)")
+            # Atrapa danych, zeby program mial co zapisac w Task 3
+            data = {"status": "sukces", "wiadomosc": "Zapis testowy dziala!"}
             
     except json.JSONDecodeError:
         print("Blad: Plik wejsciowy ma niepoprawna skladnie JSON!")
         sys.exit(1)
     except Exception as e:
-        print(f"Blad podczas odczytu pliku: {e}")
+        print(f"Blad odczytu: {e}")
+        sys.exit(1)
+
+    # --- ZAPIS DANYCH (TASK 3) ---
+    try:
+        if output_file.endswith('.json'):
+            # Flaga 'w' otwiera plik do zapisu (nadpisuje stary lub tworzy nowy)
+            with open(output_file, 'w', encoding='utf-8') as f:
+                # dump zrzuca nasz obiekt z pamieci do pliku, a indent=4 robi ladne odstepy
+                json.dump(data, f, indent=4)
+            print(f"[INFO] Zapisano plik wyjsciowy w formacie JSON: {output_file}")
+            
+        else:
+            print(f"[INFO] Zapis dla formatu {output_file} (wkrotce obslugiwany)")
+            
+    except Exception as e:
+        print(f"Blad zapisu: {e}")
         sys.exit(1)
 
 if __name__ == "__main__":
