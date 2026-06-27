@@ -1,0 +1,35 @@
+[cite_start]name: Budowanie Projektu EXE # [cite: 71]
+
+on:
+  [cite_start]schedule: # [cite: 72]
+    - [cite_start]cron: '0 12 * * 1' # a) automatycznie raz w tygodniu (w poniedzialek o 12:00) [cite: 73]
+  push:
+    [cite_start]branches: [ "master", "main" ] # b) automatycznie po pushowaniu na mastera [cite: 74]
+  [cite_start]workflow_dispatch: # c) ręcznie przez usera [cite: 75]
+
+jobs:
+  build:
+    [cite_start]runs-on: windows-latest # Ustawienie domyslnego, najnowszego serwera Windows [cite: 76]
+
+    steps:
+      - name: Pobranie kodu repozytorium
+        uses: actions/checkout@v3
+
+      - name: Instalacja srodowiska Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Instalacja komponentow ze skryptu z Task0
+        [cite_start]run: .\installResources.ps1 # Uruchomienie skryptu instalacyjnego [cite: 78]
+        [cite_start]shell: powershell # Domyslny shell windowsa [cite: 77]
+
+      - name: Kompilacja do pliku .exe z ukryta konsola
+        # Uzywamy flagi --noconsole poniewaz w Task 8 zrobilismy interfejs UI [cite: 51, 52]
+        [cite_start]run: pyinstaller.exe --onefile --noconsole program.py # [cite: 48, 49, 52]
+
+      - name: Przeslanie zbudowanego pliku EXE na GitHub
+        [cite_start]uses: actions/upload-artifact@v3 # 
+        with:
+          name: Konwerter-EXE
+          path: dist/program.exe
