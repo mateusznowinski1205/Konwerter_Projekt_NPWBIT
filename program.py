@@ -1,6 +1,7 @@
 import sys
 import json
 import yaml
+import xml.etree.ElementTree as ET  # Wbudowana biblioteka do obslugi XML
 
 def main():
     if len(sys.argv) != 3:
@@ -24,15 +25,32 @@ def main():
                 data = yaml.safe_load(f)
             print("[INFO] Poprawnie wczytano i zweryfikowano plik YAML.")
             
+        # TASK 6: Wczytywanie pliku XML
+        elif input_file.endswith('.xml'):
+            # Funkcja parse automatycznie weryfikuje poprawnosc skladni pliku
+            tree = ET.parse(input_file)
+            root = tree.getroot()
+            
+            # Tworzymy slownik i wrzucamy do niego wszystkie tagi i ich wartosci
+            data = {}
+            for child in root:
+                data[child.tag] = child.text
+            print("[INFO] Poprawnie wczytano i zweryfikowano plik XML.")
+            
         else:
-            print(f"[INFO] Odczyt dla formatu {input_file} (wkrotce obslugiwany)")
-            data = {"status": "sukces", "wiadomosc": "Konwersja testowa dziala!"}
+            # Skoro mamy juz obsluge wszystkich formatow, kazdy inny plik wyrzuca blad
+            print(f"Blad: Nieobslugiwany format pliku wejsciowego: {input_file}")
+            sys.exit(1)
             
     except json.JSONDecodeError:
         print("Blad: Plik wejsciowy ma niepoprawna skladnie JSON!")
         sys.exit(1)
     except yaml.YAMLError as exc:
         print(f"Blad: Plik ma niepoprawna skladnie YAML! Szczegoly: {exc}")
+        sys.exit(1)
+    except ET.ParseError as exc:
+        # Przechwytywanie bledu, gdy plik XML ma popsute tagi
+        print(f"Blad: Plik ma niepoprawna skladnie XML! Szczegoly: {exc}")
         sys.exit(1)
     except Exception as e:
         print(f"Blad odczytu: {e}")
@@ -45,10 +63,8 @@ def main():
                 json.dump(data, f, indent=4)
             print(f"[INFO] Zapisano plik wyjsciowy w formacie JSON: {output_file}")
             
-        # TASK 5: Zapis pliku YAML
         elif output_file.endswith('.yml') or output_file.endswith('.yaml'):
             with open(output_file, 'w', encoding='utf-8') as f:
-                # default_flow_style=False wymusza "klasyczny" wyglad YAML (nowe linie, wciecia)
                 yaml.dump(data, f, default_flow_style=False)
             print(f"[INFO] Zapisano plik wyjsciowy w formacie YAML: {output_file}")
             
