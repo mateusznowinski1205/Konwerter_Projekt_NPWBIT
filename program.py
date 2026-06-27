@@ -4,8 +4,9 @@ import yaml
 import xml.etree.ElementTree as ET
 import tkinter as tk
 from tkinter import filedialog
+import threading  # Dodajemy biblioteke do wielowatkowosci (Task 9)
 
-# --- TUTAJ JEST CALA NASZA LOGIKA Z TASKOW 2-7 ---
+# --- LOGIKA KONWERSJI (TASK 2-7) ---
 def konwertuj(input_file, output_file):
     data = None
 
@@ -41,34 +42,37 @@ def konwertuj(input_file, output_file):
         raise ValueError(f"Nieobslugiwany format wyjsciowy: {output_file}")
 
 
-# --- TASK 8: BARDZO PROSTE UI (ZAMIENNIK) ---
+# --- TASK 8 i 9: PROSTE UI ORAZ WIELOWATKOWOSC ---
 def uruchom_gui():
-    # Tworzymy niewidzialne okno główne (żeby nie śmiecić na ekranie)
     okno = tk.Tk()
     okno.withdraw() 
     
     print("Otwieram okienko wyboru pliku...")
-    # Wyskakuje standardowe okienko Windows/Linux do wybrania pliku
     input_file = filedialog.askopenfilename(title="1. Wybierz plik do konwersji")
     
-    # Jeśli użytkownik kliknął 'Anuluj'
     if not input_file: 
-        print("Anulowano wybór pliku.")
+        print("Anulowano wybor pliku.")
         sys.exit(0)
         
     print("Otwieram okienko zapisu...")
-    # Wyskakuje okienko pytające, gdzie zapisać wynik
-    output_file = filedialog.asksaveasfilename(title="2. Gdzie zapisać wynik i pod jaką nazwą?")
+    output_file = filedialog.asksaveasfilename(title="2. Gdzie zapisac wynik?")
     
     if not output_file:
         print("Anulowano zapis.")
         sys.exit(0)
         
-    try:
-        konwertuj(input_file, output_file)
-        print("Sukces! Przekonwertowano pomyślnie używając okienek UI.")
-    except Exception as e:
-        print(f"Blad: {e}")
+    # --- TASK 9: Definiujemy to, co ma sie zrobic w tle ---
+    def zadanie_w_tle():
+        try:
+            konwertuj(input_file, output_file)
+            print("\n[WATEK W TLE] Sukces! Konwersja asynchroniczna zakonczona.")
+        except Exception as e:
+            print(f"\n[WATEK W TLE] Blad: {e}")
+
+    # --- TASK 9: Uruchamiamy watek w tle ---
+    print("Uruchamiam nowy watek pracujacy w tle...")
+    watek = threading.Thread(target=zadanie_w_tle)
+    watek.start()
 
 def main():
     if len(sys.argv) == 3:
